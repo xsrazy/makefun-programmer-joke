@@ -47,6 +47,12 @@ on first read, sounding spoken aloud, every word working):
    of turning. Loses to 1 and 4 on criterion 2.
 
 Winner: candidate 4, 101 characters.
+
+Revision note (coordinator, after the builder's first draft): the
+draft validated the line but never checked for stray leading or
+trailing whitespace, so a copy-paste slip could have shipped a padded
+line; validate() now rejects that too. The winning line itself is
+unchanged: the revision only hardens the gate around it.
 """
 
 import os
@@ -68,6 +74,8 @@ def validate(line: str) -> None:
         raise ValueError(f"entry must be 1-{MAX_CHARS} characters, got {len(line)}")
     if line.strip() == "":
         raise ValueError("entry must not be only whitespace")
+    if line != line.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
     if "\u2014" in line:
